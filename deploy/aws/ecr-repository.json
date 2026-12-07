@@ -1,0 +1,9 @@
+{
+  "imageTagMutability": "IMMUTABLE",
+  "imageScanningConfiguration": {
+    "scanOnPush": true
+  },
+  "encryptionConfiguration": {
+    "encryptionType": "AES256"
+  }
+}

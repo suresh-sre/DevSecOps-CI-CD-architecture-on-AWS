@@ -1,0 +1,9 @@
+replicaCount: 10
+image:
+  tag: "initial"
+ingress:
+  host: payment.example.com
+  scheme: internet-facing
+  certificateArn: arn:aws:acm:ap-south-1:123456789012:certificate/REPLACE-PRODUCTION-CERTIFICATE
+externalSecret:
+  remoteKey: payment-service/production

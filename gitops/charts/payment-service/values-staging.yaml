@@ -1,0 +1,9 @@
+replicaCount: 2
+image:
+  tag: "initial"
+ingress:
+  host: payment-staging.example.com
+  scheme: internal
+  certificateArn: arn:aws:acm:ap-south-1:123456789012:certificate/REPLACE-STAGING-CERTIFICATE
+externalSecret:
+  remoteKey: payment-service/staging

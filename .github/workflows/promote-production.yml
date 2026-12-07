@@ -1,0 +1,49 @@
+name: Propose production promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Full 40-character commit SHA already verified in staging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  propose-production-deployment:
+    name: Open production GitOps pull request
+    runs-on: ubuntu-latest
+    environment: staging-verified
+    steps:
+      - name: Validate immutable image tag
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [[ ! "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "image_tag must be a full lowercase 40-character Git commit SHA."
+            exit 1
+          fi
+      - name: Check out GitOps repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.GITOPS_REPOSITORY }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+      - name: Update production image tag
+        working-directory: gitops
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          sed -i -E "s/^  tag: .*/  tag: \"${IMAGE_TAG}\"/" charts/payment-service/values-prod.yaml
+      - name: Open production GitOps pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+          branch: bot/production-${{ inputs.image_tag }}
+          title: "Promote payment-service ${{ inputs.image_tag }} to production"
+          body: "Promotes the staging-verified immutable image ${{ inputs.image_tag }}. Merge only after required production approval."
+          commit-message: "Promote payment-service ${{ inputs.image_tag }} to production"
+          add-paths: charts/payment-service/values-prod.yaml

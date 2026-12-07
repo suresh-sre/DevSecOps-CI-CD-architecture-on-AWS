@@ -1,0 +1,38 @@
+replicaCount: 10
+
+image:
+  repository: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/payment-service
+  tag: "initial"
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  className: alb
+  host: payment.example.com
+  certificateArn: arn:aws:acm:ap-south-1:123456789012:certificate/REPLACE-ME
+  scheme: internet-facing
+  healthCheckPath: /actuator/health/readiness
+
+externalSecret:
+  enabled: true
+  secretStoreName: aws-secrets-manager
+  remoteKey: payment-service/production
+  refreshInterval: 1h
+  targetName: payment-runtime-secrets
+
+serviceAccount:
+  create: true
+  name: payment-service
+  annotations: {}
+
+rollout:
+  canaryPause: 5m
+  abortScaleDownDelaySeconds: 600
+
+prometheus:
+  address: http://prometheus-operated.monitoring.svc:9090
